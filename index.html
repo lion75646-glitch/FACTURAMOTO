@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Factura Motos y Repuestos Caracas, C.A.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #262626;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 10px 80px 10px;
+    min-height: 100vh;
+  }
+
+  /* Contenedor hoja de factura */
+  .invoice-sheet {
+    width: 100%;
+    max-width: 860px;
+    background-color: #fdfdfd;
+    background-image:
+      radial-gradient(rgba(30, 58, 138, 0.03) 1px, transparent 0),
+      linear-gradient(to bottom, #ffffff 0%, #f8fafc 100%);
+    background-size: 16px 16px, 100% 100%;
+    padding: 18px 22px 16px 22px;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    color: #1e3a8a;
+    position: relative;
+    overflow: hidden;
+  }
+
+  [contenteditable="true"] {
+    outline: none;
+    transition: background-color 0.15s;
+  }
+
+  [contenteditable="true"]:hover {
+    background-color: rgba(37, 99, 235, 0.08);
+    border-radius: 2px;
+  }
+
+  [contenteditable="true"]:focus {
+    background-color: rgba(254, 249, 195, 0.65);
+    outline: 1px dashed #2563eb;
+    border-radius: 2px;
+  }
+
+  /* Letra manuscrita azul */
+  .handwriting {
+    font-family: 'Kalam', 'Caveat', cursive;
+    color: #1d356b;
+    font-size: 17.5px;
+    line-height: 1.1;
+    letter-spacing: 0.2px;
+    transform: rotate(-0.3deg);
+    display: inline-block;
+    min-width: 14px;
+  }
+
+  /* Encabezado superior */
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .company-block {
+    flex: 1;
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .logo-main {
+    font-family: 'Arial Black', Impact, sans-serif;
+    font-size: 27px;
+    font-weight: 900;
+    color: #1e3a8a;
+    letter-spacing: 0.5px;
+    line-height: 1;
+  }
+
+  .logo-main span {
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    margin-left: 2px;
+  }
+
+  .company-subtitle-block {
+    text-align: center;
+    flex: 1;
+  }
+
+  .company-name {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #1e3a8a;
+    letter-spacing: 0.2px;
+  }
+
+  .company-rif {
+    font-size: 11px;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin-top: 1px;
+  }
+
+  .company-address {
+    font-size: 9.2px;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin-top: 4px;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  /* Recuadro FACTURA y FECHA a la derecha */
+  .invoice-meta-box {
+    width: 158px;
+    flex-shrink: 0;
+  }
+
+  .factura-box {
+    border: 1.5px solid #1e3a8a;
+    border-radius: 5px;
+    text-align: center;
+    padding: 3px 6px 4px 6px;
+    margin-bottom: 4px;
+    background-color: #ffffff;
+  }
+
+  .factura-title {
+    font-size: 13px;
+    font-weight: 900;
+    color: #1e3a8a;
+    letter-spacing: 0.5px;
+  }
+
+  .factura-serie {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #1e3a8a;
+  }
+
+  .factura-num-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1px;
+  }
+
+  .num-label {
+    font-size: 13px;
+    font-weight: 800;
+    color: #1e3a8a;
+  }
+
+  .num-red {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 19px;
+    font-weight: 900;
+    color: #c81e1e;
+    letter-spacing: 1px;
+  }
+
+  .fecha-box {
+    border: 1.5px solid #1e3a8a;
+    border-radius: 5px;
+    overflow: hidden;
+    background-color: #ffffff;
+  }
+
+  .fecha-header {
+    font-size: 8.5px;
+    font-weight: 800;
+    text-align: center;
+    border-bottom: 1px solid #1e3a8a;
+    padding: 1px 0;
+    background-color: #eef2ff;
+  }
+
+  .fecha-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    text-align: center;
+    height: 24px;
+    align-items: center;
+  }
+
+  .fecha-cell {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Kalam', cursive;
+    font-size: 17px;
+    color: #1d356b;
+  }
+
+  .fecha-cell:not(:last-child) {
+    border-right: 1px solid #1e3a8a;
+  }
+
+  /* Bloque de datos del cliente */
+  .client-section {
+    border-top: 1.5px solid #1e3a8a;
+    padding-top: 4px;
+    margin-bottom: 4px;
+    font-size: 9.5px;
+    font-weight: 700;
+  }
+
+  .client-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    margin-bottom: 4px;
+    min-height: 21px;
+  }
+
+  .field-caption {
+    white-space: nowrap;
+    font-size: 9px;
+    line-height: 1.1;
+  }
+
+  .field-line {
+    flex: 1;
+    border-bottom: 1px solid #1e3a8a;
+    padding: 0 6px 1px 6px;
+    min-height: 19px;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  /* Tabla principal de artículos */
+  .items-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1.5px solid #1e3a8a;
+    position: relative;
+  }
+
+  .items-table th {
+    border: 1px solid #1e3a8a;
+    background-color: #eef2ff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 6px;
+    text-align: center;
+    color: #1e3a8a;
+  }
+
+  .items-table td {
+    border-left: 1px solid #1e3a8a;
+    border-right: 1px solid #1e3a8a;
+    border-bottom: 1px solid #93c5fd;
+    height: 23px;
+    padding: 1px 8px;
+    vertical-align: middle;
+  }
+
+  .items-table tr:last-child td {
+    border-bottom: 1.5px solid #1e3a8a;
+  }
+
+  .col-cant { width: 8%; text-align: center; }
+  .col-desc { width: 58%; text-align: left; }
+  .col-unit { width: 17%; text-align: right; }
+  .col-total { width: 17%; text-align: right; }
+
+  /* SELLO HÚMEDO BORROSO Y REALISTA */
+  .stamp-box {
+    position: absolute;
+    left: 225px;
+    top: 112px;
+    transform: rotate(-1.7deg);
+    text-align: center;
+    color: rgba(24, 34, 68, 0.66);
+    font-family: Georgia, 'Times New Roman', serif;
+    cursor: move;
+    user-select: none;
+    z-index: 5;
+    padding: 5px 10px;
+    border-radius: 4px;
+    mix-blend-mode: multiply;
+    filter: url(#inkBleed) blur(0.85px) contrast(1.12);
+    text-shadow:
+      0 0 1.8px rgba(24, 34, 68, 0.55),
+      0.8px 0.5px 1.2px rgba(24, 34, 68, 0.35),
+      -0.6px -0.4px 1px rgba(24, 34, 68, 0.3);
+    opacity: 0.86;
+  }
+
+  .stamp-box:hover {
+    outline: 1px dashed rgba(37, 99, 235, 0.5);
+  }
+
+  .stamp-top {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    line-height: 1.05;
+  }
+
+  .stamp-main {
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    line-height: 1.05;
+  }
+
+  .stamp-rif {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    line-height: 1.15;
+  }
+
+  .stamp-paid {
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .stamp-date {
+    font-family: 'Kalam', cursive;
+    font-size: 15px;
+    font-weight: 700;
+    border-bottom: 1.5px solid rgba(24, 34, 68, 0.58);
+    padding: 0 5px;
+    line-height: 0.95;
+  }
+
+  /* Pie de factura: Forma de pago + Totales */
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 8px;
+    margin-top: 5px;
+  }
+
+  .payment-box {
+    border: 1.5px solid #1e3a8a;
+    border-radius: 5px;
+    padding: 4px 8px;
+    font-size: 8.5px;
+    font-weight: 700;
+  }
+
+  .payment-header {
+    text-align: center;
+    font-size: 9px;
+    font-weight: 800;
+    border-bottom: 1px solid #1e3a8a;
+    padding-bottom: 2px;
+    margin-bottom: 4px;
+  }
+
+  .payment-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.2fr;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .chk-label {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    font-size: 8px;
+  }
+
+  .chk-box {
+    width: 10px;
+    height: 10px;
+    border: 1px solid #1e3a8a;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: bold;
+  }
+
+  .totals-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1.5px solid #1e3a8a;
+    font-size: 9.5px;
+    font-weight: 800;
+  }
+
+  .totals-table td {
+    border: 1px solid #1e3a8a;
+    padding: 2px 6px;
+    height: 22px;
+  }
+
+  .totals-label {
+    width: 58%;
+    text-align: left;
+    background-color: #f8fafc;
+  }
+
+  .totals-val {
+    width: 42%;
+    text-align: right;
+  }
+
+  /* Pie legal e imprenta */
+  .legal-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 5px;
+    font-size: 7.2px;
+    color: #1e3a8a;
+    gap: 8px;
+  }
+
+  .control-block {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .control-label {
+    font-weight: 800;
+    font-size: 9.5px;
+    line-height: 1;
+    text-align: right;
+  }
+
+  .control-num {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 16px;
+    font-weight: 900;
+    color: #c81e1e;
+    letter-spacing: 0.5px;
+  }
+
+  .original-tag {
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 900;
+    color: #c81e1e;
+    letter-spacing: 2px;
+    margin-top: 2px;
+  }
+
+  /* Barra flotante de controles */
+  .toolbar {
+    position: fixed;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #111827;
+    color: #ffffff;
+    padding: 7px 12px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    z-index: 9999;
+    font-size: 11.5px;
+    max-width: 98vw;
+  }
+
+  .toolbar button {
+    background-color: #2563eb;
+    color: #ffffff;
+    border: none;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .toolbar button:hover {
+    background-color: #1d4ed8;
+  }
+
+  .toolbar button.sec {
+    background-color: #374151;
+  }
+
+  .toolbar button.sec:hover {
+    background-color: #4b5563;
+  }
+
+  .toolbar button.add-btn {
+    background-color: #059669;
+  }
+
+  .toolbar button.add-btn:hover {
+    background-color: #047857;
+  }
+
+  .blur-control {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background-color: #1f2937;
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: 11px;
+  }
+
+  .blur-control input[type="range"] {
+    width: 65px;
+    cursor: pointer;
+  }
+
+  @media print {
+    body {
+      background: #ffffff;
+      padding: 0;
+    }
+    .invoice-sheet {
+      box-shadow: none;
+      border: none;
+      max-width: 100%;
+    }
+    .toolbar {
+      display: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Filtro SVG oculto para tinta corrida del sello húmedo -->
+<svg width="0" height="0" style="position:absolute;">
+  <defs>
+    <filter id="inkBleed" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.9" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </defs>
+</svg>
+
+<div class="invoice-sheet" id="invoiceSheet">
+  <!-- Encabezado -->
+  <div class="header-top">
+    <div class="company-block">
+      <div class="brand-row">
+        <div class="logo-main" contenteditable="true" spellcheck="false">MOTO CARACAS, <span>C.A.</span></div>
+        <div class="company-subtitle-block">
+          <div class="company-name" contenteditable="true" spellcheck="false">MOTOS Y REPUESTOS CARACAS, C.A.</div>
+          <div class="company-rif" contenteditable="true" spellcheck="false">RIF: J - 40891245 - 3</div>
+        </div>
+      </div>
+      <div class="company-address" contenteditable="true" spellcheck="false">
+        Av. Lecuna, Edif. Centro Automotriz Capital, Local 4 y 5, Sector Quinta Crespo, Parroquia Santa Teresa - Caracas, Distrito Capital - Zona Postal 1010<br>
+        Telfs.: (0212) 482.64.19 / 481.90.33 - CEL: (0412) 734.18.90
+      </div>
+    </div>
+
+    <div class="invoice-meta-box">
+      <div class="factura-box">
+        <div class="factura-title" contenteditable="true" spellcheck="false">FACTURA</div>
+        <div class="factura-serie" contenteditable="true" spellcheck="false">SERIE "A"</div>
+        <div class="factura-num-row">
+          <span class="num-label">Nº</span>
+          <span class="num-red" contenteditable="true" spellcheck="false">1428</span>
+        </div>
+      </div>
+
+      <div class="fecha-box">
+        <div class="fecha-header">FECHA</div>
+        <div class="fecha-grid">
+          <div class="fecha-cell" id="fechaDia" contenteditable="true" spellcheck="false" oninput="sincronizarFechaSello()">14</div>
+          <div class="fecha-cell" id="fechaMes" contenteditable="true" spellcheck="false" oninput="sincronizarFechaSello()">05</div>
+          <div class="fecha-cell" id="fechaAnio" contenteditable="true" spellcheck="false" oninput="sincronizarFechaSello()">24</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Datos del Cliente -->
+  <div class="client-section">
+    <div class="client-row">
+      <span class="field-caption">Nombre y Apellido<br>ó Razón Social:</span>
+      <div class="field-line">
+        <span class="handwriting" contenteditable="true" spellcheck="false">Carlos Eduardo Mendoza</span>
+      </div>
+    </div>
+
+    <div class="client-row">
+      <span class="field-caption">Domicilio Fiscal:</span>
+      <div class="field-line">
+        <span class="handwriting" contenteditable="true" spellcheck="false">Av. Principal de Catia, Calle Argentina, Edif. San José</span>
+      </div>
+    </div>
+
+    <div class="client-row">
+      <div class="field-line" style="flex: 0.9;">
+        <span class="handwriting" contenteditable="true" spellcheck="false">Piso 2, Apto 2-B, Caracas</span>
+      </div>
+      <span class="field-caption">Teléfono:</span>
+      <div class="field-line" style="flex: 1;">
+        <span class="handwriting" contenteditable="true" spellcheck="false">0414.328.91.04</span>
+      </div>
+      <span class="field-caption">RIF / C.I. N°</span>
+      <div class="field-line" style="flex: 0.9;">
+        <span class="handwriting" contenteditable="true" spellcheck="false">V- 14.872.519</span>
+      </div>
+    </div>
+
+    <div class="client-row" style="margin-bottom: 2px;">
+      <span class="field-caption">Orden de Compra N°</span>
+      <div class="field-line" style="flex: 1;">
+        <span class="handwriting" contenteditable="true" spellcheck="false"></span>
+      </div>
+      <span class="field-caption">de Fecha</span>
+      <div class="field-line" style="flex: 0.8;">
+        <span class="handwriting" contenteditable="true" spellcheck="false"></span>
+      </div>
+      <span class="field-caption">Orden de Entrega N°</span>
+      <div class="field-line" style="flex: 1;">
+        <span class="handwriting" contenteditable="true" spellcheck="false"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla de Productos y Sello -->
+  <div style="position: relative;">
+    <!-- Sello húmedo borroso arrastrable -->
+    <div class="stamp-box" id="stampBox" title="Arrastra para mover o haz clic para editar el sello">
+      <div class="stamp-top" contenteditable="true" spellcheck="false">Motos y Repuestos</div>
+      <div class="stamp-main" contenteditable="true" spellcheck="false">CARACAS, C.A.</div>
+      <div class="stamp-rif" contenteditable="true" spellcheck="false">RIF: J-40891245-3</div>
+      <div class="stamp-paid">
+        <span contenteditable="true" spellcheck="false">PAGADO:</span>
+        <span class="stamp-date" id="stampDate" contenteditable="true" spellcheck="false">14/05/24</span>
+      </div>
+    </div>
+
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th class="col-cant">CANT.</th>
+          <th class="col-desc">DESCRIPCIÓN</th>
+          <th class="col-unit">P. UNITARIO</th>
+          <th class="col-total">P. TOTAL</th>
+        </tr>
+      </thead>
+      <tbody id="itemsBody">
+        <tr>
+          <td class="col-cant"><span class="handwriting item-cant" contenteditable="true" spellcheck="false" oninput="actualizarFila(this)">1</span></td>
+          <td class="col-desc"><span class="handwriting" contenteditable="true" spellcheck="false">Motor Completo 150cc Tipo CG-150 5 Vel.</span></td>
+          <td class="col-unit"><span class="handwriting item-unit" contenteditable="true" spellcheck="false" oninput="actualizarFila(this)">320,00</span></td>
+          <td class="col-total"><span class="handwriting item-total" contenteditable="true" spellcheck="false" oninput="recalcularTotales()">320,00</span></td>
+        </tr>
+        <tr>
+          <td class="col-cant"><span class="handwriting item-cant" contenteditable="true" spellcheck="false" oninput="actualizarFila(this)"></span></td>
+          <td class="col-desc"><span class="handwriting" contenteditable="true" spellcheck="false">Serial de Motor: 162FMJ24098317</span></td>
+          <td class="col-unit"><span class="handwriting item-unit" contenteditable="true" spellcheck="false" oninput="actualizarFila(this)"></span></td>
+          <td class="col-total"><span class="handwriting item-total" contenteditable="true" spellcheck="false" oninput="recalcularTotales()"></span></td>
+        </tr>
+        <tr>
+          <td class="col-cant"><span class="handwriting item-cant" contenteditable="true" spellcheck="false" oninput="actualizarFila(this)">1</span></td>
+          <td class="col-desc"><span class="handwriting" contenteditable="true" spellcheck="false">Kit de Arrastre Completo Paso 428H</span></td>
+          <td class="col-unit"><span class="handwriting item-unit" contenteditable="true" spellcheck="false" oninput="actualizarFila(this)">22,50</span></td>
+          <td class="col-total"><span class="handwriting item-total" contenteditable="true" spellcheck="false" oninput="recalcularTotales()">22,50</span></td>
+        </tr>
+        <tr>
+          <td class="col-cant"><span class="handwriting item-cant" contenteditable="true" spellcheck="false" oninput="actualizarFila(this)"></span></td>
+          <td class="col-desc"><span class="handwriting" contenteditable="true" spellcheck="false"></span></td>
+          <td class="col-unit"><span class="handwriting item-unit" contenteditable="true" spellcheck="false" oninput="actualizarFila(this)"></span></td>
+          <td class="col-total"><span class="handwriting item-total" contenteditable="true" spellcheck="false" oninput="recalcularTotales()"></span></td>
+        </tr>
+        <tr>
+          <td class="col-cant"><span class="handwriting item-cant" contenteditable="true" spellcheck="false" oninput="actualizarFila(this)"></span></td>
+          <td class="col-desc"><span class="handwriting" contenteditable="true" spellcheck="false"></span></td>
+          <td class="col-unit"><span class="handwriting item-unit" contenteditable="true" spellcheck="false" oninput="actualizarFila(this)"></span></td>
+          <td class="col-total"><span class="handwriting item-total" contenteditable="true" spellcheck="false" oninput="recalcularTotales()"></span></td>
+        </tr>
+        <tr>
+          <td class="col-cant"><span class="handwriting item-cant" contenteditable="true" spellcheck="false" oninput="actualizarFila(this)"></span></td>
+          <td class="col-desc"><span class="handwriting" contenteditable="true" spellcheck="false"></span></td>
+          <td class="col-unit"><span class="handwriting item-unit" contenteditable="true" spellcheck="false" oninput="actualizarFila(this)"></span></td>
+          <td class="col-total"><span class="handwriting item-total" contenteditable="true" spellcheck="false" oninput="recalcularTotales()"></span></td>
+        </tr>
+        <tr>
+          <td class="col-cant"><span class="handwriting item-cant" contenteditable="true" spellcheck="false" oninput="actualizarFila(this)"></span></td>
+          <td class="col-desc"><span class="handwriting" contenteditable="true" spellcheck="false"></span></td>
+          <td class="col-unit"><span class="handwriting item-unit" contenteditable="true" spellcheck="false" oninput="actualizarFila(this)"></span></td>
+          <td class="col-total"><span class="handwriting item-total" contenteditable="true" spellcheck="false" oninput="recalcularTotales()"></span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pie de página: Forma de Pago + Totales -->
+  <div class="footer-grid">
+    <div class="payment-box">
+      <div class="payment-header">ESTA FACTURA VA SIN TACHADURA NI ENMENDADURA</div>
+      <div class="payment-options">
+        <div style="font-weight: 800; font-size: 8.5px;">FORMA DE PAGO:</div>
+        <label class="chk-label" onclick="toggleCheck(this)"><span class="chk-box">X</span> TRANSFERENCIA</label>
+        <label class="chk-label" onclick="toggleCheck(this)"><span class="chk-box"></span> MONEDA EXTRANJERA</label>
+
+        <label class="chk-label" onclick="toggleCheck(this)"><span class="chk-box"></span> EFECTIVO</label>
+        <label class="chk-label" onclick="toggleCheck(this)"><span class="chk-box"></span> T. DÉBITO</label>
+        <label class="chk-label" onclick="toggleCheck(this)"><span class="chk-box"></span> CHEQUE N° <span style="border-bottom:1px solid #1e3a8a; flex:1; min-width:30px;"></span></label>
+
+        <label class="chk-label" onclick="toggleCheck(this)"><span class="chk-box"></span> DEPÓSITO</label>
+        <label class="chk-label" onclick="toggleCheck(this)"><span class="chk-box"></span> T. CRÉDITO</label>
+        <label class="chk-label" onclick="toggleCheck(this)"><span class="chk-box"></span> TASA DE CAMBIO</label>
+      </div>
+      <div style="margin-top: 4px; font-size: 8px; display:flex; align-items:center; gap:4px;">
+        <span>BANCO:</span>
+        <span style="border-bottom:1px solid #1e3a8a; flex:1;" contenteditable="true" spellcheck="false"></span>
+      </div>
+    </div>
+
+    <table class="totals-table">
+      <tr>
+        <td class="totals-label">SUB - TOTAL</td>
+        <td class="totals-val"><span class="handwriting" id="subTotalVal" contenteditable="true" spellcheck="false">342,50</span></td>
+      </tr>
+      <tr>
+        <td class="totals-label">
+          I.V.A. &nbsp;&nbsp;<span class="handwriting" id="ivaPctVal" contenteditable="true" spellcheck="false" oninput="recalcularTotales()">16</span>% &nbsp;SOBRE
+        </td>
+        <td class="totals-val"><span class="handwriting" id="ivaVal" contenteditable="true" spellcheck="false">54,80</span></td>
+      </tr>
+      <tr>
+        <td class="totals-label">I.G.T.F. &nbsp;&nbsp;%</td>
+        <td class="totals-val"><span class="handwriting" id="igtfVal" contenteditable="true" spellcheck="false" oninput="recalcularTotales()"></span></td>
+      </tr>
+      <tr>
+        <td class="totals-label" style="background-color:#eef2ff;">TOTAL A PAGAR</td>
+        <td class="totals-val"><span class="handwriting" id="totalPagarVal" contenteditable="true" spellcheck="false">397,30</span></td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- Pie de imprenta y N° de Control -->
+  <div class="legal-footer">
+    <div style="line-height: 1.2;" contenteditable="true" spellcheck="false">
+      <strong>LITOGRAFÍA E IMPRENTA CAPITAL, C.A.</strong> Zona Industrial La Yaguara, Calle Principal, Galpón N° 12, Caracas, Distrito Capital. Telfs.: (0212) 471.35.80 / 472.19.44 - RIF: J-31048921-5 - N° Providencia SENIAT / 01 / 00418 de fecha 12/06/2014 - Cantidad de Facturas Emitidas: 500 - N° de Facturas Emitidas: del N° 1001 al N° 1500 - N° de Control: del N° 00-011501 hasta el N° 00-012000 - Fecha de Impresión: 18 - 01 - 2024
+    </div>
+    <div class="control-block">
+      <div class="control-label">N° de<br>CONTROL</div>
+      <div class="control-num" contenteditable="true" spellcheck="false">00 - 011928</div>
+    </div>
+  </div>
+
+  <div class="original-tag" contenteditable="true" spellcheck="false">ORIGINAL</div>
+</div>
+
+<!-- Barra inferior de herramientas -->
+<div class="toolbar" id="toolbar">
+  <button type="button" class="add-btn" onclick="agregarFila()">+ Agregar Fila</button>
+  <button type="button" class="sec" onclick="quitarUltimaFila()">- Quitar Fila</button>
+  <div class="blur-control" title="Ajusta qué tan borroso o desgastado se ve el sello">
+    <span>Desgaste Sello:</span>
+    <input type="range" id="blurSlider" min="0.2" max="2.2" step="0.05" value="0.85" oninput="ajustarDesgasteSello(this.value)">
+  </div>
+  <button type="button" class="sec" onclick="toggleAutoCalc()" id="btnAutoCalc" style="background-color:#059669;">Cálculo Auto: ON</button>
+  <button type="button" onclick="window.print()">Imprimir / PDF</button>
+  <button type="button" onclick="ocultarBarra()">Ocultar Barra (Captura)</button>
+</div>
+
+<script>
+  let autoCalc = true;
+
+  function agregarFila(enfocarDescripcion = true) {
+    const tbody = document.getElementById('itemsBody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="col-cant"><span class="handwriting item-cant" contenteditable="true" spellcheck="false" oninput="actualizarFila(this)"></span></td>
+      <td class="col-desc"><span class="handwriting" contenteditable="true" spellcheck="false"></span></td>
+      <td class="col-unit"><span class="handwriting item-unit" contenteditable="true" spellcheck="false" oninput="actualizarFila(this)"></span></td>
+      <td class="col-total"><span class="handwriting item-total" contenteditable="true" spellcheck="false" oninput="recalcularTotales()"></span></td>
+    `;
+    tbody.appendChild(tr);
+    if (enfocarDescripcion) {
+      const descSpan = tr.querySelector('.col-desc .handwriting');
+      if (descSpan) descSpan.focus();
+    }
+  }
+
+  function quitarUltimaFila() {
+    const tbody = document.getElementById('itemsBody');
+    if (tbody.rows.length > 1) {
+      tbody.deleteRow(tbody.rows.length - 1);
+      recalcularTotales();
+    }
+  }
+
+  // Presionar Enter dentro de cualquier celda baja a la siguiente fila (o crea una nueva si es la última)
+  document.getElementById('itemsBody').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const td = e.target.closest('td');
+      const tr = e.target.closest('tr');
+      if (!td || !tr) return;
+      const colIndex = td.cellIndex;
+      const nextTr = tr.nextElementSibling;
+      if (nextTr) {
+        const nextSpan = nextTr.cells[colIndex].querySelector('.handwriting');
+        if (nextSpan) nextSpan.focus();
+      } else {
+        agregarFila(false);
+        const newTr = document.getElementById('itemsBody').lastElementChild;
+        const targetSpan = newTr.cells[colIndex].querySelector('.handwriting');
+        if (targetSpan) targetSpan.focus();
+      }
+    }
+  });
+
+  function ajustarDesgasteSello(valor) {
+    const stamp = document.getElementById('stampBox');
+    const opacity = Math.max(0.55, 1.05 - (valor * 0.22));
+    stamp.style.filter = `url(#inkBleed) blur(${valor}px) contrast(1.12)`;
+    stamp.style.opacity = opacity.toFixed(2);
+  }
+
+  function toggleAutoCalc() {
+    autoCalc = !autoCalc;
+    const btn = document.getElementById('btnAutoCalc');
+    btn.textContent = autoCalc ? 'Cálculo Auto: ON' : 'Cálculo Auto: OFF';
+    btn.style.backgroundColor = autoCalc ? '#059669' : '#374151';
+    if (autoCalc) recalcularTotales();
+  }
+
+  function parseNumeroVE(str) {
+    if (!str) return 0;
+    const limpio = str.replace(/\./g, '').replace(',', '.').replace(/[^0-9.-]/g, '');
+    return parseFloat(limpio) || 0;
+  }
+
+  function formatNumeroVE(num) {
+    return num.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function actualizarFila(el) {
+    if (!autoCalc) return;
+    const tr = el.closest('tr');
+    const cantEl = tr.querySelector('.item-cant');
+    const unitEl = tr.querySelector('.item-unit');
+    const totalEl = tr.querySelector('.item-total');
+
+    const cantTexto = cantEl.textContent.trim();
+    const unitTexto = unitEl.textContent.trim();
+
+    if (unitTexto !== '') {
+      const cant = cantTexto === '' ? 1 : parseNumeroVE(cantTexto);
+      const unit = parseNumeroVE(unitTexto);
+      const totalFila = cant * unit;
+      totalEl.textContent = formatNumeroVE(totalFila);
+    } else if (cantTexto === '') {
+      totalEl.textContent = '';
+    }
+    recalcularTotales();
+  }
+
+  function recalcularTotales() {
+    if (!autoCalc) return;
+    let subtotal = 0;
+    document.querySelectorAll('.item-total').forEach(el => {
+      subtotal += parseNumeroVE(el.textContent);
+    });
+    const ivaPct = parseNumeroVE(document.getElementById('ivaPctVal').textContent);
+    const igtfExtra = parseNumeroVE(document.getElementById('igtfVal').textContent);
+    const ivaMonto = subtotal * (ivaPct / 100);
+    const total = subtotal + ivaMonto + igtfExtra;
+
+    document.getElementById('subTotalVal').textContent = formatNumeroVE(subtotal);
+    document.getElementById('ivaVal').textContent = formatNumeroVE(ivaMonto);
+    document.getElementById('totalPagarVal').textContent = formatNumeroVE(total);
+  }
+
+  function sincronizarFechaSello() {
+    const d = document.getElementById('fechaDia').textContent.trim();
+    const m = document.getElementById('fechaMes').textContent.trim();
+    const a = document.getElementById('fechaAnio').textContent.trim();
+    document.getElementById('stampDate').textContent = `${d}/${m}/${a}`;
+  }
+
+  function toggleCheck(label) {
+    const box = label.querySelector('.chk-box');
+    box.textContent = box.textContent === 'X' ? '' : 'X';
+  }
+
+  function ocultarBarra() {
+    document.getElementById('toolbar').style.display = 'none';
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      const bar = document.getElementById('toolbar');
+      bar.style.display = bar.style.display === 'none' ? 'flex' : 'none';
+    }
+  });
+
+  // Arrastrar sello húmedo con ratón o pantalla táctil
+  const stamp = document.getElementById('stampBox');
+  let isDragging = false, startX, startY, origLeft, origTop;
+
+  stamp.addEventListener('mousedown', startDrag);
+  stamp.addEventListener('touchstart', startDrag, { passive: false });
+
+  function startDrag(e) {
+    if (e.target.isContentEditable && document.activeElement === e.target) return;
+    isDragging = true;
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    startX = clientX;
+    startY = clientY;
+    origLeft = stamp.offsetLeft;
+    origTop = stamp.offsetTop;
+  }
+
+  window.addEventListener('mousemove', dragMove);
+  window.addEventListener('touchmove', dragMove, { passive: false });
+
+  function dragMove(e) {
+    if (!isDragging) return;
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    stamp.style.left = (origLeft + (clientX - startX)) + 'px';
+    stamp.style.top = (origTop + (clientY - startY)) + 'px';
+  }
+
+  window.addEventListener('mouseup', () => isDragging = false);
+  window.addEventListener('touchend', () => isDragging = false);
+</script>
+
+</body>
+</html>
